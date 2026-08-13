@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroKart India - Electronics & Gadgets</title>
+  <style>
+    /* --- CSS STYLES --- */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --buy-now: #ff9f00; /* Flipkart / Amazon style buy button */
+      --buy-now-hover: #e68f00;
+      --secondary: #0f172a;
+      --accent: #16a34a;
+      --bg-light: #f8fafc;
+      --surface: #ffffff;
+      --text: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Navbar */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cart-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cart-count {
+      background: #ef4444;
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 10px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .category-select {
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 0.95rem;
+    }
+
+    /* Product Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .product-image {
+      font-size: 3.5rem;
+      text-align: center;
+      background: var(--bg-light);
+      padding: 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 0.8rem;
+    }
+
+    .product-category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .product-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0.2rem 0;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-add-cart {
+      flex: 1;
+      padding: 0.6rem;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-buy-now {
+      flex: 1;
+      padding: 0.6rem;
+      background: var(--buy-now);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-buy-now:hover {
+      background: var(--buy-now-hover);
+    }
+
+    /* Modal Checkout / Address Window */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .order-summary-box {
+      background: #f1f5f9;
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Address Form Formatting (Amazon/Flipkart style) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Radio Tag for Home / Work */
+    .address-type-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.4rem;
+    }
+
+    .address-type-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-submit-order {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--buy-now);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .btn-submit-order:hover {
+      background: var(--buy-now-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <div class="navbar">
+      <div class="logo">⚡ ElectroKart</div>
+      <button class="cart-btn" id="openCartBtn">
+        🛒 Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Store Front -->
+  <main class="container">
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search smartphones, laptops, audio, chargers...">
+      <select id="categoryFilter" class="category-select">
+        <option value="all">All Electronics</option>
+        <option value="Smartphones">Smartphones</option>
+        <option value="Laptops">Laptops & Tablets</option>
+        <option value="Audio">Audio & Wearables</option>
+        <option value="Accessories">Accessories & Power</option>
+      </select>
+    </div>
+
+    <div class="products-grid" id="productGrid">
+      <!-- Generated by JS -->
+    </div>
+  </main>
+
+  <!-- Checkout / Address Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Select Delivery Address</h3>
+        <button id="closeModalBtn" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary-box">
+        <strong>Order Items:</strong>
+        <div id="orderItemsSummary"></div>
+        <div style="margin-top:0.5rem; font-weight:700; color:var(--accent);" id="orderTotalSummary">Total: ₹0</div>
+      </div>
+
+      <!-- Flipkart / Amazon style Delivery Address Form -->
+      <form id="checkoutForm">
+        <!-- WEB3FORMS ACCESS KEY -->
+        <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+        <input type="hidden" name="subject" value="New Electronics Order Received!">
+
+        <div class="form-grid">
+          
+          <div class="form-group full-width">
+            <label>Pincode *</label>
+            <input type="text" name="Pincode" class="form-control" placeholder="6 digits [e.g. 500001]" required pattern="[0-9]{6}">
+          </div>
+
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="Full Name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+          </div>
+
+          <div class="form-group">
+            <label>10-Digit Mobile Number *</label>
+            <input type="tel" name="Mobile Number" class="form-control" placeholder="10-digit number" required pattern="[0-9]{10}">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Flat, House no., Building, Company, Apartment *</label>
+            <input type="text" name="Flat / House No" class="form-control" placeholder="e.g. Flat 302, Sai Residency" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Area, Street, Sector, Village *</label>
+            <input type="text" name="Area / Street" class="form-control" placeholder="e.g. Main Road, Madhapur" required>
+          </div>
+
+          <div class="form-group">
+            <label>Landmark (Optional)</label>
+            <input type="text" name="Landmark" class="form-control" placeholder="e.g. Near Metro Station">
+          </div>
+
+          <div class="form-group">
+            <label>Town / City *</label>
+            <input type="text" name="City" class="form-control" placeholder="e.g. Hyderabad" required>
+          </div>
+
+          <div class="form-group">
+            <label>State *</label>
+            <input type="text" name="State" class="form-control" placeholder="e.g. Telangana" required>
+          </div>
+
+          <div class="form-group">
+            <label>Address Type *</label>
+            <div class="address-type-group">
+              <label class="address-type-btn"><input type="radio" name="Address Type" value="Home (7 AM - 9 PM)" checked> Home</label>
+              <label class="address-type-btn"><input type="radio" name="Address Type" value="Work (10 AM - 6 PM)"> Work</label>
+            </div>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn-submit-order" id="submitOrderBtn">Deliver to this Address (COD / UPI)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // Electronics Catalog in INR
+    const products = [
+      { id: 1, name: "Apple iPhone 15 (128GB)", category: "Smartphones", price: 65999, icon: "📱" },
+      { id: 2, name: "Samsung Galaxy S24 5G (256GB)", category: "Smartphones", price: 74999, icon: "📱" },
+      { id: 3, name: "OnePlus 12R 5G (16GB RAM)", category: "Smartphones", price: 39999, icon: "📱" },
+      { id: 4, name: "Apple MacBook Air M2 (8GB/256GB)", category: "Laptops", price: 89900, icon: "💻" },
+      { id: 5, name: "ASUS TUF Gaming Laptop i5 12th Gen", category: "Laptops", price: 54990, icon: "💻" },
+      { id: 6, name: "Apple AirPods Pro (2nd Gen)", category: "Audio", price: 21900, icon: "🎧" },
+      { id: 7, name: "ANC True Wireless Earbuds", category: "Audio", price: 1499, icon: "🎧" },
+      { id: 8, name: "Bluetooth Calling Smartwatch", category: "Audio", price: 1999, icon: "⌚" },
+      { id: 9, name: "20000mAh 22.5W Fast Power Bank", category: "Accessories", price: 1699, icon: "🔋" },
+      { id: 10, name: "65W GaN Type-C Fast Charger", category: "Accessories", price: 1299, icon: "🔌" },
+      { id: 11, name: "RGB Mechanical Gaming Keyboard", category: "Accessories", price: 2499, icon: "⌨️" },
+      { id: 12, name: "Wireless Ergonomic Mouse", category: "Accessories", price: 699, icon: "🖱️" }
+    ];
+
+    let cart = [];
+    let activeCheckoutItems = []; // Holds items for current checkout session
+
+    // DOM Elements
+    const productGrid = document.getElementById('productGrid');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const modal = document.getElementById('checkoutModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const cartCountEl = document.getElementById('cartCount');
+    const orderItemsSummary = document.getElementById('orderItemsSummary');
+    const orderTotalSummary = document.getElementById('orderTotalSummary');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const submitOrderBtn = document.getElementById('submitOrderBtn');
+
+    // Format Indian Rupees
+    function formatINR(amount) {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+    }
+
+    // Render Product Cards
+    function renderProducts() {
+      productGrid.innerHTML = "";
+      const search = searchInput.value.toLowerCase();
+      const cat = categoryFilter.value;
+
+      const filtered = products.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(search);
+        const matchesCategory = cat === "all" || p.category === cat;
+        return matchesSearch && matchesCategory;
+      });
+
+      filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div>
+            <div class="product-image">${p.icon}</div>
+            <div class="product-category">${p.category}</div>
+            <div class="product-title">${p.name}</div>
+          </div>
+          <div>
+            <div class="product-price">${formatINR(p.price)}</div>
+            <div class="action-btns">
+              <button class="btn-add-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+              <button class="btn-buy-now" onclick="buyNow(${p.id})">⚡ Buy Now</button>
+            </div>
+          </div>
+        `;
+        productGrid.appendChild(card);
+      });
+    }
+
+    // Add To Cart
+    function addToCart(id) {
+      const p = products.find(prod => prod.id === id);
+      cart.push(p);
+      cartCountEl.innerText = cart.length;
+      alert(`${p.name} added to cart!`);
+    }
+
+    // "Buy Now" - Immediate checkout for 1 item
+    function buyNow(id) {
+      const p = products.find(prod => prod.id === id);
+      activeCheckoutItems = [p];
+      openCheckoutModal("Instant Checkout - Buy Now");
+    }
+
+    // Cart Checkout - Checkout all items in cart
+    openCartBtn.addEventListener('click', () => {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      activeCheckoutItems = [...cart];
+      openCheckoutModal("Cart Checkout");
+    });
+
+    // Open Modal
+    function openCheckoutModal(title) {
+      document.getElementById('modalTitle').innerText = title;
+      
+      let total = 0;
+      orderItemsSummary.innerHTML = "";
+      
+      activeCheckoutItems.forEach(item => {
+        total += item.price;
+        const line = document.createElement('div');
+        line.innerText = `• ${item.icon} ${item.name} (${formatINR(item.price)})`;
+        orderItemsSummary.appendChild(line);
+      });
+
+      orderTotalSummary.innerText = `Total Amount: ${formatINR(total)}`;
+      modal.classList.add('active');
+    }
+
+    // Close Modal
+    closeModalBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    searchInput.addEventListener('input', renderProducts);
+    categoryFilter.addEventListener('change', renderProducts);
+
+    // Form Submission & Notification
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(checkoutForm);
+      const summaryText = activeCheckoutItems.map(i => `${i.name} (${formatINR(i.price)})`).join(', ');
+      
+      formData.append('Order Details', summaryText);
+      formData.append('Total Price', orderTotalSummary.innerText);
+
+      submitOrderBtn.disabled = true;
+      submitOrderBtn.innerText = "Placing Order...";
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert(`🎉 Order Confirmed!\n${orderTotalSummary.innerText}\n\nYour order details and delivery address have been submitted.`);
+          modal.classList.remove('active');
+          checkoutForm.reset();
+          cart = [];
+          cartCountEl.innerText = "0";
+        } else {
+          alert("Submission error: " + result.message);
+        }
+      } catch (err) {
+        alert("Network error! Unable to place order.");
+      } finally {
+        submitOrderBtn.disabled = false;
+        submitOrderBtn.innerText = "Deliver to this Address (COD / UPI)";
+      }
+    });
+
+    // Initial Load
+    renderProducts();
+  </script>
+</body>
+</html>
